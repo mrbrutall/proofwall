@@ -260,7 +260,15 @@
             </div>
           </div>
 
-          <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:6px;">
+          <div class="c-field">
+            <label for="c-avatar">Your Photo (Optional)</label>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <img id="c-avatar-preview" src="" alt="" style="width:44px;height:44px;border-radius:999px;object-fit:cover;display:none;border:1px solid #CBD5E1;" />
+              <input type="file" id="c-avatar" accept="image/*" style="padding:7px 10px;font-size:0.84rem;" />
+            </div>
+          </div>
+
+          <button type="submit" id="c-submit-btn" class="btn btn-primary btn-lg" style="width:100%;margin-top:6px;">
             Submit Testimonial
           </button>
 
@@ -281,18 +289,27 @@
         <div class="thanks-summary" id="thanks-summary"></div>
         <div class="thanks-actions">
           <button type="button" id="btn-submit-another" class="btn btn-outline">Submit Another</button>
-          <a href="app.html" class="btn btn-primary">View in Studio →</a>
+          <a href="app.html" id="thanks-studio-link" class="btn btn-primary">View in Studio →</a>
         </div>
       </div>
     </div>
   </main>
 
+  <script src="supabase-client.js"></script>
   <script src="js/store.js"></script>
   <script>
     (function () {
       'use strict';
 
+      var params = new URLSearchParams(window.location.search);
+      var wallId = (params.get('wall') || localStorage.getItem('proofwall_wall_id') || '').trim();
+      var studioHref = wallId ? ('app.html?wall=' + encodeURIComponent(wallId)) : 'app.html';
+      document.getElementById('thanks-studio-link').href = studioHref;
+      var headerStudioBtn = document.querySelector('header a[href="app.html"]');
+      if (headerStudioBtn) headerStudioBtn.href = studioHref;
+
       var selectedRating = 5;
+      var avatarDataUrl = '';
       var captions = {
         1: '1 / 5 — Needs improvement',
         2: '2 / 5 — Below expectations',
@@ -307,6 +324,9 @@
       var formView = document.getElementById('collect-form-view');
       var thanksView = document.getElementById('collect-thanks-view');
       var summaryEl = document.getElementById('thanks-summary');
+      var submitBtn = document.getElementById('c-submit-btn');
+      var avatarInput = document.getElementById('c-avatar');
+      var avatarPreview = document.getElementById('c-avatar-preview');
 
       function paintStars(val) {
         starBtns.forEach(function (btn) {
@@ -344,32 +364,85 @@
         });
       });
 
-      formEl.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var item = window.ProofWall.addTestimonial({
-          rating: selectedRating,
-          text: formEl.elements.text.value,
-          name: formEl.elements.name.value,
-          role: formEl.elements.role.value,
-          company: formEl.elements.company.value,
-          approved: true
+      avatarInput.addEventListener('change', function (e) {
+        var file = e.target.files[0];
+        if (!file) return;
+        window.ProofWallSupabase.compressAvatarFile(file).then(function (dataUrl) {
+          avatarDataUrl = dataUrl;
+          avatarPreview.src = dataUrl;
+          avatarPreview.style.display = 'block';
+        }).catch(function () {
+          avatarDataUrl = '';
         });
+      });
 
+      function showThankYou(name, role, company, rating, text) {
         summaryEl.innerHTML =
-          '<div style="color:#F59E0B;margin-bottom:6px;">' + '★'.repeat(item.rating) + '☆'.repeat(5 - item.rating) + '</div>' +
-          '<p style="margin:0 0 8px;">"' + window.ProofWall.escapeHtml(item.text) + '"</p>' +
+          '<div style="color:#F59E0B;margin-bottom:6px;">' + '★'.repeat(rating) + '☆'.repeat(5 - rating) + '</div>' +
+          '<p style="margin:0 0 8px;">"' + window.ProofWall.escapeHtml(text) + '"</p>' +
           '<div style="font-size:0.8rem;color:#64748B;font-weight:600;">— ' +
-            window.ProofWall.escapeHtml(item.name) + ', ' +
-            window.ProofWall.escapeHtml(item.role) + ' at ' +
-            window.ProofWall.escapeHtml(item.company) +
+            window.ProofWall.escapeHtml(name) + ', ' +
+            window.ProofWall.escapeHtml(role) + ' at ' +
+            window.ProofWall.escapeHtml(company) +
           '</div>';
-
         formView.style.display = 'none';
         thanksView.classList.add('is-visible');
+      }
+
+      formEl.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = formEl.elements.name.value.trim();
+        var role = formEl.elements.role.value.trim();
+        var company = formEl.elements.company.value.trim();
+        var text = formEl.elements.text.value.trim();
+        var roleLine = role + (company ? ' · ' + company : '');
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting...';
+
+        var saveLocal = function () {
+          window.ProofWall.addTestimonial({
+            rating: selectedRating,
+            text: text,
+            name: name,
+            role: role,
+            company: company,
+            avatar_data: avatarDataUrl || null,
+            approved: true
+          });
+        };
+
+        if (wallId && window.ProofWallSupabase) {
+          window.ProofWallSupabase.createTestimonial({
+            wall_id: wallId,
+            author_name: name,
+            author_role: roleLine,
+            avatar_data: avatarDataUrl || null,
+            rating: selectedRating,
+            content: text,
+            source: 'direct',
+            approved: true
+          }).then(function () {
+            showThankYou(name, role, company, selectedRating, text);
+          }).catch(function () {
+            saveLocal();
+            showThankYou(name, role, company, selectedRating, text);
+          }).finally(function () {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Testimonial';
+          });
+        } else {
+          saveLocal();
+          showThankYou(name, role, company, selectedRating, text);
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Submit Testimonial';
+        }
       });
 
       document.getElementById('btn-submit-another').addEventListener('click', function () {
         formEl.reset();
+        avatarDataUrl = '';
+        avatarPreview.style.display = 'none';
         selectedRating = 5;
         paintStars(5);
         thanksView.classList.remove('is-visible');

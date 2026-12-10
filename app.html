@@ -20,8 +20,9 @@
       </a>
 
       <div class="studio-actions-bar">
+        <span id="cloud-sync-badge" class="pill-badge" style="font-size:0.75rem;padding:4px 10px;">Cloud Sync</span>
         <a href="index.html" class="btn btn-outline-light btn-sm">Landing Page</a>
-        <a href="collect.html" target="_blank" class="btn btn-emerald btn-sm">Open Collection Form ↗</a>
+        <a href="collect.html" id="topbar-collect-link" target="_blank" class="btn btn-emerald btn-sm">Open Collection Form ↗</a>
       </div>
     </div>
   </header>
@@ -44,7 +45,7 @@
         </div>
         <div class="collect-link-actions">
           <button type="button" id="btn-copy-collect" class="btn btn-outline btn-sm">Copy Link</button>
-          <a href="collect.html" class="btn btn-ghost btn-sm">Preview</a>
+          <a href="collect.html" id="btn-preview-collect" class="btn btn-ghost btn-sm">Preview</a>
         </div>
       </div>
 
@@ -106,6 +107,13 @@
         </div>
       </div>
 
+      <div style="margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="checkbox" id="ctrl-summary" checked style="accent-color:#4F46E5;width:16px;height:16px;" />
+          <label for="ctrl-summary" style="font-size:0.84rem;color:#475569;cursor:pointer;">Show Summary Trust Bar (avg rating)</label>
+        </div>
+      </div>
+
       <div style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
         <div style="display:flex;align-items:center;gap:8px;">
           <input type="checkbox" id="ctrl-branding" checked style="accent-color:#4F46E5;width:16px;height:16px;" />
@@ -129,8 +137,8 @@
       <div class="embed-box">
         <div class="embed-box-head">
           <div class="embed-tabs" role="tablist">
-            <button type="button" class="is-active" data-embed-mode="iframe">&lt;iframe&gt; Embed</button>
-            <button type="button" data-embed-mode="script">HTML / JS Snippet</button>
+            <button type="button" class="is-active" data-embed-mode="script">Shadow DOM &lt;script&gt;</button>
+            <button type="button" data-embed-mode="iframe">&lt;iframe&gt; Embed</button>
           </div>
           <button type="button" id="btn-copy-embed" class="btn btn-emerald btn-sm">Copy Embed Code</button>
         </div>
@@ -189,6 +197,14 @@
           </div>
         </div>
         <div class="form-field">
+          <label for="f-avatar">Client Photo (Optional, auto-resized to 120×120)</label>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <img id="f-avatar-preview" src="" alt="" style="width:42px;height:42px;border-radius:999px;object-fit:cover;display:none;border:1px solid #CBD5E1;" />
+            <input type="file" id="f-avatar" accept="image/*" style="padding:6px 8px;font-size:0.84rem;" />
+            <button type="button" id="f-avatar-clear" class="icon-btn" style="display:none;">Remove</button>
+          </div>
+        </div>
+        <div class="form-field">
           <label for="f-text">Testimonial</label>
           <textarea id="f-text" name="text" rows="4" required placeholder="How has our product helped your team?"></textarea>
         </div>
@@ -202,6 +218,7 @@
 
   <div class="toast" id="studio-toast" role="status" aria-live="polite"></div>
 
+  <script src="supabase-client.js"></script>
   <script src="js/store.js"></script>
   <script src="js/studio.js"></script>
 </body>

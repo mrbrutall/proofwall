@@ -71,7 +71,8 @@
     theme: 'light',
     borderRadius: 12,
     starColor: '#F59E0B',
-    showBranding: true
+    showBranding: true,
+    showSummaryBar: true
   };
 
   const DEFAULT_PLAN = {
@@ -230,15 +231,52 @@
       '<span>Direct</span></span>';
   }
 
+  function normalizeItem(t, index) {
+    var authorName = t.author_name || t.name || 'Client';
+    var authorRole = t.author_role || (t.role ? (t.role + (t.company ? ' · ' + t.company : '')) : '');
+    return {
+      id: t.id || ('t_' + index),
+      name: authorName,
+      roleLine: authorRole,
+      avatarData: t.avatar_data || t.avatarData || '',
+      avatarColor: t.avatarColor || AVATAR_COLORS[index % AVATAR_COLORS.length],
+      rating: Math.min(5, Math.max(1, Number(t.rating) || 5)),
+      text: t.content || t.text || '',
+      highlight: t.highlight_text || t.highlight || '',
+      source: t.source || 'direct',
+      approved: t.approved !== false
+    };
+  }
+
+  function renderAvatar(norm) {
+    if (norm.avatarData) {
+      return '<img class="pw-avatar-img" src="' + escapeHtml(norm.avatarData) + '" alt="' + escapeHtml(norm.name) + '" />';
+    }
+    return '<div class="pw-avatar" style="background:' + escapeHtml(norm.avatarColor) + '">' + escapeHtml(getInitials(norm.name)) + '</div>';
+  }
+
+  function renderSummaryBar(items, starColor) {
+    if (!items.length) return '';
+    var sum = items.reduce(function (acc, item) { return acc + item.rating; }, 0);
+    var avg = (sum / items.length).toFixed(1);
+    var noun = items.length === 1 ? 'verified review' : 'verified reviews';
+    return '<div class="pw-summary-bar">' +
+      '<span class="pw-summary-star" style="color:' + escapeHtml(starColor) + '">★</span>' +
+      '<strong>' + avg + '/5</strong>' +
+      '<span>average rating from</span>' +
+      '<strong>' + items.length + ' ' + noun + '</strong>' +
+    '</div>';
+  }
+
   /**
    * Renders a Wall of Love widget into a container element.
-   * Supports Grid and Carousel layouts, Light and Dark themes, custom borderRadius & starColor.
+   * Supports Grid and Carousel layouts, Light and Dark themes, custom borderRadius, starColor, avatars, and Summary Trust Bar.
    */
   function renderWidget(container, testimonials, config, options) {
     if (!container) return;
     var cfg = Object.assign({}, DEFAULT_CONFIG, config || {});
     var opts = options || {};
-    var items = (testimonials || []).filter(function (t) { return t.approved !== false; });
+    var items = (testimonials || []).map(normalizeItem).filter(function (t) { return t.approved !== false; });
     if (opts.limit && items.length > opts.limit) {
       items = items.slice(0, opts.limit);
     }
@@ -258,6 +296,10 @@
       return;
     }
 
+    var summaryHtml = (cfg.showSummaryBar !== false && cfg.show_summary_bar !== false)
+      ? renderSummaryBar(items, starColor)
+      : '';
+
     var cardsHtml = items.map(function (t, index) {
       return '<article class="pw-card" data-index="' + index + '">' +
         '<div class="pw-card-top">' +
@@ -266,10 +308,10 @@
         '</div>' +
         '<p class="pw-quote">"' + renderQuoteWithHighlight(t.text, t.highlight) + '"</p>' +
         '<div class="pw-author">' +
-          '<div class="pw-avatar" style="background:' + escapeHtml(t.avatarColor || '#4F46E5') + '">' + escapeHtml(getInitials(t.name)) + '</div>' +
+          renderAvatar(t) +
           '<div class="pw-author-meta">' +
             '<div class="pw-author-name">' + escapeHtml(t.name) + '</div>' +
-            '<div class="pw-author-role">' + escapeHtml(t.role) + (t.company ? ' · ' + escapeHtml(t.company) : '') + '</div>' +
+            '<div class="pw-author-role">' + escapeHtml(t.roleLine) + '</div>' +
           '</div>' +
         '</div>' +
       '</article>';
@@ -281,6 +323,7 @@
 
     if (cfg.layout === 'carousel') {
       container.innerHTML =
+        summaryHtml +
         '<div class="pw-carousel-wrap">' +
           '<div class="pw-carousel-viewport">' +
             '<div class="pw-carousel-track">' + cardsHtml + '</div>' +
@@ -324,6 +367,7 @@
       nextBtn.addEventListener('click', function () { updateCarousel(activeIndex + 1); });
     } else {
       container.innerHTML =
+        summaryHtml +
         '<div class="pw-grid">' + cardsHtml + '</div>' +
         brandingHtml;
     }
