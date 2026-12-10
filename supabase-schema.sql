@@ -37,11 +37,16 @@ create table if not exists public.testimonials (
 create index if not exists idx_testimonials_wall_id on public.testimonials(wall_id);
 create index if not exists idx_testimonials_approved on public.testimonials(wall_id, approved);
 
--- 3. Enable Row Level Security (RLS)
+-- 3. Grant table privileges to anon & authenticated roles
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.walls to anon, authenticated;
+grant select, insert, update, delete on public.testimonials to anon, authenticated;
+
+-- 4. Enable Row Level Security (RLS)
 alter table public.walls enable row level security;
 alter table public.testimonials enable row level security;
 
--- 4. Anonymous & public policies for MVP SaaS operation
+-- 5. Anonymous & public policies for MVP SaaS operation
 drop policy if exists "Allow public read walls" on public.walls;
 create policy "Allow public read walls"
   on public.walls for select
