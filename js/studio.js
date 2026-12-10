@@ -20,6 +20,7 @@
   var starPickerInput = document.getElementById('ctrl-star-picker');
   var brandingCheckbox = document.getElementById('ctrl-branding');
   var planStatusPill = document.getElementById('plan-status-pill');
+  var upgradeBarEl = document.getElementById('studio-upgrade-bar');
   var importInput = document.getElementById('import-json-input');
 
   var embedMode = 'iframe';
@@ -123,6 +124,9 @@
     if (planStatusPill) {
       planStatusPill.textContent = isPro ? 'Pro / Founder Unlocked' : 'Free Plan (Pro to hide)';
       planStatusPill.className = 'status-pill ' + (isPro ? 'approved' : 'hidden');
+    }
+    if (upgradeBarEl) {
+      upgradeBarEl.style.display = isPro ? 'none' : 'flex';
     }
 
     document.querySelectorAll('[data-star-color]').forEach(function (btn) {
