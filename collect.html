@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Share Your Feedback — ProofWall</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .collect-page {
+      min-height: 100vh;
+      background: var(--ivory);
+      display: flex;
+      flex-direction: column;
+    }
+    .collect-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px 48px;
+    }
+    .collect-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: var(--shadow-md);
+    }
+    .collect-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .collect-header h1 {
+      margin: 14px 0 8px;
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+      color: var(--slate-900);
+    }
+    .collect-header p {
+      margin: 0;
+      color: var(--slate-600);
+      font-size: 0.94rem;
+    }
+    .star-picker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 8px 0 4px;
+    }
+    .star-btn {
+      background: none;
+      border: none;
+      padding: 4px;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .star-btn:hover {
+      transform: scale(1.15);
+    }
+    .star-btn svg {
+      width: 32px;
+      height: 32px;
+      color: var(--slate-300);
+      fill: currentColor;
+      transition: color 0.12s ease;
+    }
+    .star-btn.is-filled svg {
+      color: var(--amber);
+    }
+    .rating-caption {
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--slate-500);
+      margin-bottom: 18px;
+    }
+    .c-field {
+      margin-bottom: 14px;
+    }
+    .c-field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--slate-700);
+      margin-bottom: 5px;
+    }
+    .c-field input,
+    .c-field textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1px solid var(--slate-300);
+      border-radius: 10px;
+      font-size: 0.94rem;
+      color: var(--slate-900);
+      background: var(--white);
+    }
+    .c-field input:focus,
+    .c-field textarea:focus {
+      outline: 2px solid rgba(79, 70, 229, 0.22);
+      border-color: var(--indigo);
+    }
+    .c-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .trust-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: var(--slate-500);
+    }
+    .thanks-view {
+      display: none;
+      text-align: center;
+      padding: 12px 0;
+    }
+    .thanks-view.is-visible {
+      display: block;
+    }
+    .thanks-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 16px;
+    }
+    .thanks-summary {
+      background: var(--ivory);
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: left;
+      margin: 18px 0 22px;
+      font-size: 0.88rem;
+      color: var(--slate-700);
+    }
+    .thanks-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .quick-tag-btn {
+      border: 1px solid var(--slate-200);
+      background: var(--ivory);
+      color: var(--slate-700);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .quick-tag-btn:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+    .quick-tag-btn.is-used {
+      background: var(--indigo-soft);
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+    @media (max-width: 560px) {
+      .collect-card {
+        padding: 22px 18px;
+      }
+      .c-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body class="collect-page">
+  <header class="site-header header-light">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+        </span>
+        <span>ProofWall</span>
+      </a>
+      <a href="app.html" class="btn btn-outline btn-sm">Open Studio</a>
+    </div>
+  </header>
+
+  <main class="collect-main">
+    <div class="collect-card">
+      <!-- Form View -->
+      <div id="collect-form-view">
+        <div class="collect-header">
+          <span class="pill-badge" style="background:rgba(79,70,229,0.1);color:#4F46E5;border-color:rgba(79,70,229,0.2);">
+            20-Second Feedback
+          </span>
+          <h1>How was your experience?</h1>
+          <p>Your honest review helps other teams evaluate us with confidence.</p>
+        </div>
+
+        <form id="collect-form">
+          <div class="star-picker" role="radiogroup" aria-label="Star rating">
+            <button type="button" class="star-btn is-filled" data-star="1" aria-label="1 star">
+              <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </button>
+            <button type="button" class="star-btn is-filled" data-star="2" aria-label="2 stars">
+              <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </button>
+            <button type="button" class="star-btn is-filled" data-star="3" aria-label="3 stars">
+              <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </button>
+            <button type="button" class="star-btn is-filled" data-star="4" aria-label="4 stars">
+              <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </button>
+            <button type="button" class="star-btn is-filled" data-star="5" aria-label="5 stars">
+              <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </button>
+          </div>
+          <div class="rating-caption" id="rating-caption">5 / 5 — Exceptional</div>
+
+          <div class="c-field">
+            <label for="c-text">Your Testimonial</label>
+            <div class="quick-tags" aria-label="Quick testimonial prompts">
+              <button type="button" class="quick-tag-btn" data-snippet="Fast delivery from day one — we went live way ahead of schedule.">+ Fast delivery</button>
+              <button type="button" class="quick-tag-btn" data-snippet="Great communication throughout the entire process.">+ Great communication</button>
+              <button type="button" class="quick-tag-btn" data-snippet="Exceeded expectations in both quality and speed.">+ Exceeded expectations</button>
+              <button type="button" class="quick-tag-btn" data-snippet="Worth every penny for the time it saved our team.">+ Worth every penny</button>
+            </div>
+            <textarea id="c-text" name="text" rows="4" required placeholder="What problem did we solve for your team, and what results have you seen?"></textarea>
+          </div>
+
+          <div class="c-field">
+            <label for="c-name">Full Name</label>
+            <input type="text" id="c-name" name="name" required placeholder="Jordan Taylor" />
+          </div>
+
+          <div class="c-row-2">
+            <div class="c-field">
+              <label for="c-role">Job Title</label>
+              <input type="text" id="c-role" name="role" required placeholder="Head of Growth" />
+            </div>
+            <div class="c-field">
+              <label for="c-company">Company</label>
+              <input type="text" id="c-company" name="company" required placeholder="Acme Inc." />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:6px;">
+            Submit Testimonial
+          </button>
+
+          <div class="trust-note">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            No account required · Published directly to your Wall of Love
+          </div>
+        </form>
+      </div>
+
+      <!-- Thank You View -->
+      <div id="collect-thanks-view" class="thanks-view">
+        <div class="thanks-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </div>
+        <h2 style="margin:0 0 8px;font-size:1.5rem;color:#0F172A;">Thank you for your feedback!</h2>
+        <p style="margin:0;color:#475569;font-size:0.94rem;">Your testimonial has been saved and is now live in the Widget Studio.</p>
+        <div class="thanks-summary" id="thanks-summary"></div>
+        <div class="thanks-actions">
+          <button type="button" id="btn-submit-another" class="btn btn-outline">Submit Another</button>
+          <a href="app.html" class="btn btn-primary">View in Studio →</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/store.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var selectedRating = 5;
+      var captions = {
+        1: '1 / 5 — Needs improvement',
+        2: '2 / 5 — Below expectations',
+        3: '3 / 5 — Good',
+        4: '4 / 5 — Great experience',
+        5: '5 / 5 — Exceptional'
+      };
+
+      var starBtns = document.querySelectorAll('.star-btn');
+      var captionEl = document.getElementById('rating-caption');
+      var formEl = document.getElementById('collect-form');
+      var formView = document.getElementById('collect-form-view');
+      var thanksView = document.getElementById('collect-thanks-view');
+      var summaryEl = document.getElementById('thanks-summary');
+
+      function paintStars(val) {
+        starBtns.forEach(function (btn) {
+          var s = Number(btn.getAttribute('data-star'));
+          btn.classList.toggle('is-filled', s <= val);
+        });
+        captionEl.textContent = captions[val] || '';
+      }
+
+      starBtns.forEach(function (btn) {
+        var val = Number(btn.getAttribute('data-star'));
+        btn.addEventListener('click', function () {
+          selectedRating = val;
+          paintStars(selectedRating);
+        });
+        btn.addEventListener('mouseenter', function () {
+          paintStars(val);
+        });
+      });
+
+      document.querySelector('.star-picker').addEventListener('mouseleave', function () {
+        paintStars(selectedRating);
+      });
+
+      var textArea = document.getElementById('c-text');
+      document.querySelectorAll('.quick-tag-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var snippet = btn.getAttribute('data-snippet');
+          var current = textArea.value.trim();
+          if (current.indexOf(snippet) === -1) {
+            textArea.value = current ? current + ' ' + snippet : snippet;
+          }
+          btn.classList.add('is-used');
+          textArea.focus();
+        });
+      });
+
+      formEl.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var item = window.ProofWall.addTestimonial({
+          rating: selectedRating,
+          text: formEl.elements.text.value,
+          name: formEl.elements.name.value,
+          role: formEl.elements.role.value,
+          company: formEl.elements.company.value,
+          approved: true
+        });
+
+        summaryEl.innerHTML =
+          '<div style="color:#F59E0B;margin-bottom:6px;">' + '★'.repeat(item.rating) + '☆'.repeat(5 - item.rating) + '</div>' +
+          '<p style="margin:0 0 8px;">"' + window.ProofWall.escapeHtml(item.text) + '"</p>' +
+          '<div style="font-size:0.8rem;color:#64748B;font-weight:600;">— ' +
+            window.ProofWall.escapeHtml(item.name) + ', ' +
+            window.ProofWall.escapeHtml(item.role) + ' at ' +
+            window.ProofWall.escapeHtml(item.company) +
+          '</div>';
+
+        formView.style.display = 'none';
+        thanksView.classList.add('is-visible');
+      });
+
+      document.getElementById('btn-submit-another').addEventListener('click', function () {
+        formEl.reset();
+        selectedRating = 5;
+        paintStars(5);
+        thanksView.classList.remove('is-visible');
+        formView.style.display = 'block';
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Widget Studio — ProofWall</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/studio.css" />
+</head>
+<body class="studio-body">
+  <header class="studio-topbar">
+    <div class="container studio-topbar-inner">
+      <a href="index.html" class="brand-logo">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+        </span>
+        <span>ProofWall Studio</span>
+      </a>
+
+      <div class="studio-actions-bar">
+        <a href="index.html" class="btn btn-outline-light btn-sm">Landing Page</a>
+        <a href="collect.html" target="_blank" class="btn btn-emerald btn-sm">Open Collection Form ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container studio-layout">
+    <!-- Left Panel: Manage Testimonials & Backup -->
+    <section class="panel-card" aria-label="Testimonials Management">
+      <div class="panel-head">
+        <div>
+          <h2>Testimonials</h2>
+          <p class="panel-subtitle" id="testimonial-count">Loading...</p>
+        </div>
+        <button type="button" id="btn-add-testimonial" class="btn btn-primary btn-sm">+ Add Testimonial</button>
+      </div>
+
+      <div class="collect-link-box">
+        <div>
+          <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#64748B;">Collection Link</div>
+          <div class="collect-link-url" id="collect-link-url">collect.html</div>
+        </div>
+        <div class="collect-link-actions">
+          <button type="button" id="btn-copy-collect" class="btn btn-outline btn-sm">Copy Link</button>
+          <a href="collect.html" class="btn btn-ghost btn-sm">Preview</a>
+        </div>
+      </div>
+
+      <div id="testimonial-list" class="testimonial-list"></div>
+
+      <div class="backup-bar">
+        <span>Stored locally in browser</span>
+        <div class="backup-btns">
+          <input type="file" id="import-json-input" accept="application/json,.json" hidden />
+          <button type="button" id="btn-import-json" class="btn btn-outline btn-sm">Import JSON</button>
+          <button type="button" id="btn-export-json" class="btn btn-outline btn-sm">Export JSON</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Panel: Live Widget Builder & Embed Code -->
+    <section class="panel-card" aria-label="Widget Builder">
+      <div class="panel-head">
+        <div>
+          <h2>Live Widget Builder</h2>
+          <p class="panel-subtitle">Customize your Wall of Love and copy the embed snippet</p>
+        </div>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label>Layout</label>
+          <div class="ctrl-segmented" role="group" aria-label="Widget Layout">
+            <button type="button" data-ctrl-layout="grid" class="is-active">Grid</button>
+            <button type="button" data-ctrl-layout="carousel">Carousel</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Theme</label>
+          <div class="ctrl-segmented" role="group" aria-label="Widget Theme">
+            <button type="button" data-ctrl-theme="light" class="is-active">Light</button>
+            <button type="button" data-ctrl-theme="dark">Dark</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="ctrl-radius">Corner Radius</label>
+          <div class="range-row">
+            <input type="range" id="ctrl-radius" min="0" max="24" step="2" value="12" />
+            <span class="range-val" id="ctrl-radius-val">12px</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Star Color</label>
+          <div class="color-swatches">
+            <button type="button" class="swatch-btn is-active" data-star-color="#F59E0B" style="background:#F59E0B" aria-label="Amber"></button>
+            <button type="button" class="swatch-btn" data-star-color="#4F46E5" style="background:#4F46E5" aria-label="Indigo"></button>
+            <button type="button" class="swatch-btn" data-star-color="#10B981" style="background:#10B981" aria-label="Emerald"></button>
+            <button type="button" class="swatch-btn" data-star-color="#EF4444" style="background:#EF4444" aria-label="Coral"></button>
+            <input type="color" id="ctrl-star-picker" class="color-picker-input" value="#F59E0B" title="Custom star color" />
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="checkbox" id="ctrl-branding" checked style="accent-color:#4F46E5;width:16px;height:16px;" />
+          <label for="ctrl-branding" style="font-size:0.84rem;color:#475569;cursor:pointer;">Show "Verified by ProofWall" badge</label>
+        </div>
+        <span id="plan-status-pill" class="status-pill hidden" style="font-size:0.72rem;">Free Plan (Pro to hide)</span>
+      </div>
+
+      <div id="studio-preview-stage" class="studio-preview-stage stage-light">
+        <div id="studio-preview-widget"></div>
+      </div>
+
+      <div class="embed-box">
+        <div class="embed-box-head">
+          <div class="embed-tabs" role="tablist">
+            <button type="button" class="is-active" data-embed-mode="iframe">&lt;iframe&gt; Embed</button>
+            <button type="button" data-embed-mode="script">HTML / JS Snippet</button>
+          </div>
+          <button type="button" id="btn-copy-embed" class="btn btn-emerald btn-sm">Copy Embed Code</button>
+        </div>
+        <pre class="embed-code-pre" id="embed-code-output"></pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add / Edit Modal -->
+  <div class="modal-backdrop" id="testimonial-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title">Add New Testimonial</h3>
+        <button type="button" id="btn-close-modal" class="icon-btn" aria-label="Close modal">✕</button>
+      </div>
+      <form id="testimonial-form">
+        <input type="hidden" name="id" />
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="f-name">Client Name</label>
+            <input type="text" id="f-name" name="name" required placeholder="Alex Rivera" />
+          </div>
+          <div class="form-field">
+            <label for="f-rating">Rating</label>
+            <select id="f-rating" name="rating">
+              <option value="5">5 Stars</option>
+              <option value="4">4 Stars</option>
+              <option value="3">3 Stars</option>
+              <option value="2">2 Stars</option>
+              <option value="1">1 Star</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="f-role">Role / Title</label>
+            <input type="text" id="f-role" name="role" required placeholder="VP of Marketing" />
+          </div>
+          <div class="form-field">
+            <label for="f-company">Company</label>
+            <input type="text" id="f-company" name="company" required placeholder="Acme SaaS" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="f-source">Source Badge</label>
+            <select id="f-source" name="source">
+              <option value="direct">Direct</option>
+              <option value="x">Verified on X</option>
+              <option value="linkedin">Verified on LinkedIn</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="f-highlight">Highlight Phrase (Optional)</label>
+            <input type="text" id="f-highlight" name="highlight" placeholder="e.g. jumped 18%" />
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="f-text">Testimonial</label>
+          <textarea id="f-text" name="text" rows="4" required placeholder="How has our product helped your team?"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="btn-cancel-modal" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Testimonial</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="studio-toast" role="status" aria-live="polite"></div>
+
+  <script src="js/store.js"></script>
+  <script src="js/studio.js"></script>
+</body>
+</html>

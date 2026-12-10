@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProofWall Embed</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+    }
+    .embed-root {
+      padding: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="embed-root">
+    <div id="embed-widget"></div>
+  </div>
+  <script src="js/store.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var params = new URLSearchParams(window.location.search);
+      var data = window.ProofWall.loadData();
+      var cfg = Object.assign({}, data.config, {
+        layout: params.get('layout') || data.config.layout,
+        theme: params.get('theme') || data.config.theme,
+        borderRadius: params.has('radius') ? Number(params.get('radius')) : data.config.borderRadius,
+        starColor: params.get('star') || data.config.starColor,
+        showBranding: params.has('branding') ? params.get('branding') !== '0' : data.config.showBranding
+      });
+      if (cfg.theme === 'dark') {
+        document.body.style.background = '#0F172A';
+      }
+      window.ProofWall.renderWidget(document.getElementById('embed-widget'), data.testimonials, cfg);
+
+      function postHeight() {
+        var h = document.documentElement.scrollHeight;
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'proofwall:resize', height: h }, '*');
+        }
+      }
+      postHeight();
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(postHeight).observe(document.body);
+      }
+    })();
+  </script>
+</body>
+</html>
